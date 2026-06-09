@@ -137,26 +137,65 @@ The Tech Lead runs an **adaptive gate** — not everything needs tests:
 | `context7` | Live library docs — React, Next.js, Tailwind, etc. |
 | `github` | PR and issue operations — needs `GITHUB_TOKEN` |
 | `supabase` | Database queries — needs `SUPABASE_ACCESS_TOKEN` + `SUPABASE_PROJECT_REF` |
-| `vercel` | Deployment info |
+
+---
+
+## One source of truth
+
+All coding standards, conventions, and architecture decisions live in **`AGENTS.md`**.
+`CLAUDE.md` imports it via `@AGENTS.md` — every agent and command inherits the rules
+from that single file automatically.
+
+```
+AGENTS.md          ← your coding standards, conventions, architecture
+   ↑
+CLAUDE.md          ← @AGENTS.md (one line — pulls everything in)
+   ↑
+agents/ commands/  ← inherit all rules without repetition
+```
+
+**When you adopt this template:** fill in `AGENTS.md` once for your project. You never
+need to repeat conventions in individual agent files or command prompts.
 
 ---
 
 ## Setup
 
-### 1. Copy into your project
+### 1. Clone the repo
 
 ```bash
-cp -r claude-team-template/. your-project/
+git clone https://github.com/your-username/react-claude-workflow
+cd react-claude-workflow
 ```
 
-### 2. Fill in `CLAUDE.md`
+### 2. Run the installer
 
-Replace the placeholders:
-- Project name and description
+The installer prompts for a project name, renames the directory, and removes template-only files so you're left with a clean starting point.
+
+```bash
+make install
+```
+
+Or run the script directly if you don't have `make`:
+
+```bash
+bash install.sh
+```
+
+### 3. Fill in `AGENTS.md`
+
+This is your one source of truth. Replace the placeholders with your project's:
 - Runtime (`Next.js App Router` / `TanStack Start` / `Vite/React` / etc.)
 - Database and auth stack
+- Any conventions specific to your codebase
 
-### 3. Set environment variables
+### 4. Fill in `CLAUDE.md`
+
+`CLAUDE.md` already contains `@AGENTS.md` — that single line pulls in all your
+standards. Add only project-specific context that doesn't belong in `AGENTS.md`
+(e.g. current sprint focus, known gotchas).
+
+### 5. Set environment variables
 
 ```bash
 cp .env.example .env.local
@@ -170,7 +209,7 @@ SUPABASE_ACCESS_TOKEN=sbp_...
 SUPABASE_PROJECT_REF=your_project_ref
 ```
 
-### 4. Ensure pnpm scripts exist
+### 6. Ensure pnpm scripts exist
 
 ```json
 {
@@ -183,7 +222,7 @@ SUPABASE_PROJECT_REF=your_project_ref
 }
 ```
 
-### 5. Open in Claude Code
+### 7. Open in Claude Code
 
 Reload Claude Code in the project directory. Agents and commands load automatically.
 
@@ -198,8 +237,9 @@ Verify with:
 ## What's inside
 
 ```
-claude-team-template/
-├── CLAUDE.md                        # Project instructions (fill in per project)
+react-claude-workflow/
+├── AGENTS.md                        # ← one source of truth: standards, conventions, architecture
+├── CLAUDE.md                        # @AGENTS.md + project-specific context
 ├── .mcp.json                        # MCP server config
 ├── .env.example                     # Token placeholders
 └── .claude/
